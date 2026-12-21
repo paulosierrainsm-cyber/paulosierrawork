@@ -84,7 +84,7 @@ body.dark .screen-box .screen{pointer-events:auto}
   body.dark .screen{border-radius:0}
   .leave{top:10px;right:16px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:999px}
 }
-.screen{cursor:pointer;position:relative;width:70vw;height:29vw;background:#111;border-radius:clamp(10px,1.2vw,18px);overflow:hidden;
+.screen{cursor:default;position:relative;width:70vw;height:29vw;background:#111;border-radius:clamp(10px,1.2vw,18px);overflow:hidden;
   box-shadow:0 0 140px 24px rgba(var(--ambient),.55);transition:width .9s var(--ease),height .9s var(--ease),box-shadow 1.2s}
 .screen video,.screen iframe,.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;display:block}
 .screen video{transition:opacity .35s}
@@ -233,6 +233,7 @@ body.dark .voices{visibility:hidden}
   .end-panel{gap:40px;padding:40px 22px}
   .end h2{font-size:2.3rem}
 }
+body:not(.dark) .screen{pointer-events:none}
 </style>
 </head>
 <body>
@@ -251,7 +252,7 @@ body.dark .voices{visibility:hidden}
   <section class="stage" aria-label="Trabajos">
     <div class="screen-box" id="box">
       <div class="screen" id="screen">
-        <video id="vid" muted loop playsinline autoplay preload="auto"></video>
+        <video id="vid" muted loop playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback></video>
         <div class="still" id="still" hidden><span id="still-title"></span></div>
       </div>
     </div>
@@ -397,7 +398,8 @@ function preview(i) {
     } else {
       still.hidden = true;
       vid.style.display = '';
-      vid.muted = true; vid.loop = true; vid.controls = false;
+      vid.muted = true; vid.controls = false;
+      vid.loop = PROYECTOS.filter(function (q) { return q.preview; }).length < 2;
       vid.poster = p.poster || '';
       vid.src = p.preview;
       var bg = document.getElementById('backdrop'); if (bg.getAttribute('src') !== p.preview) { bg.src = p.preview; bg.play().catch(function () {}); }
@@ -481,7 +483,10 @@ document.addEventListener('click', function (e) {
 });
 document.getElementById('leave').addEventListener('click', function () { lightsOn(); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lightsOn(); });
-vid.addEventListener('ended', function () { if (body.classList.contains('dark')) lightsOn(); });
+vid.addEventListener('ended', function () {
+  if (body.classList.contains('dark')) { lightsOn(); return; }
+  nextHero();
+});
 
 // La luz de la sala sigue al video cuando el navegador lo permite (con la web publicada)
 var cv = document.createElement('canvas'); cv.width = cv.height = 8;
@@ -551,13 +556,12 @@ stripSize();
 
 // La pantalla de la portada pasa sola por los trabajos con video
 var withVideo = PROYECTOS.map(function (p, k) { return p.preview ? k : -1; }).filter(function (k) { return k >= 0; });
-setInterval(function () {
-  if (body.classList.contains('dark') || document.hidden || withVideo.length < 2) return;
-  if (screen.getBoundingClientRect().bottom < 0) return;
+function nextHero() {
+  if (body.classList.contains('dark') || withVideo.length < 2) return;
   var pos = withVideo.indexOf(current);
   preview(withVideo[(pos + 1) % withVideo.length]);
-}, 5000);
-screen.addEventListener('click', function () { if (!body.classList.contains('dark') && current >= 0) project(current); });
+}
+// La pantalla de la portada es solo para mirar: no se toca ni tiene sonido. Los trabajos se abren desde la tira.
 
 // Frases de clientes: solo frases reales, con permiso de quien las dijo.
 // Mientras falte una, la tarjeta se ve punteada y no se muestra en la web final.
