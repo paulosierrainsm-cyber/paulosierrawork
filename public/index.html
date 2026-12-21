@@ -322,8 +322,6 @@ body:not(.dark) .screen{pointer-events:none}
 var PROYECTOS = [
   { marca:'Siglo 21', titulo:'Open Games Amateur', tipo:'Cobertura de evento', rol:'Cámara', anio:'2026',
     formato:'horizontal', preview:'videos/siglo-21-loop.mp4', video:'videos/siglo-21.mp4', poster:'videos/siglo-21.jpg', color:'137,133,123' },
-  { marca:'Global 66', titulo:'Smart Card Cashback', tipo:'Spot para redes', rol:'Cámara y asistencia de producción', anio:'2026',
-    formato:'horizontal', preview:'videos/global-66-loop.mp4', video:'videos/global-66.mp4', poster:'videos/global-66.jpg', color:'111,96,94' },
   // Proyecto propio: solo portada, sin video (para no afectar el estreno en festivales).
   // Cuando tengas la portada, guardala en videos/ y poné su nombre en 'portada'.
   { marca:'Documental', titulo:'Misión Pompeya', tipo:'Sobre las tejedoras wichí de chaguar, Chaco', rol:'Dirección', anio:'En postproducción',
@@ -338,7 +336,9 @@ var PROYECTOS = [
   { marca:'Mesías', titulo:'Diabla', tipo:'Videoclip', rol:'Codirección con Tomi Picca y producción', anio:'2026',
     formato:'horizontal', youtube:'CdU6jUjgH1Q', portada:'https://i.ytimg.com/vi/CdU6jUjgH1Q/maxresdefault.jpg', color:'92,60,60' },
   { marca:'Podcast', titulo:'Romper el Eje', tipo:'Sobre la industria del cine en Córdoba', rol:'Producción y conducción', anio:'',
-    formato:'horizontal', youtube:'pjygDNIrUQc', portada:'https://i.ytimg.com/vi/pjygDNIrUQc/maxresdefault.jpg', color:'78,74,70' }
+    formato:'horizontal', youtube:'pjygDNIrUQc', portada:'https://i.ytimg.com/vi/pjygDNIrUQc/maxresdefault.jpg', color:'78,74,70' },
+  { marca:'Global 66', titulo:'Smart Card Cashback', tipo:'Spot para redes', rol:'Cámara y asistencia de producción', anio:'2026',
+    formato:'horizontal', preview:'videos/global-66-loop.mp4', video:'videos/global-66.mp4', poster:'videos/global-66.jpg', color:'111,96,94' }
 ];
 
 // Marcas que aparecen en los créditos finales, en "Filmado para"
@@ -353,9 +353,9 @@ var current = -1, swapTimer, ratio = 2.39;
 function size() {
   var W = window.innerWidth, H = window.innerHeight, small = W < 640, dark = body.classList.contains('dark');
   var flat = H < 520 && W > H; /* celular acostado */
-  var maxW = dark ? (flat ? W : W * (small ? .96 : .92)) : W * (small ? .9 : flat ? .6 : .7);
-  var maxH = dark ? (flat ? H : H * (small ? .7 : .7)) : H * (small ? .46 : flat ? .55 : .52);
-  var w = Math.min(maxW, maxH * ratio, dark && !flat ? 1500 : dark ? 99999 : 1100), h = w / ratio;
+  var maxW = dark ? (flat ? W : W * (small ? .96 : .92)) : W * (small ? .9 : flat ? .6 : .8);
+  var maxH = dark ? (flat ? H : H * (small ? .7 : .7)) : H * (small ? .46 : flat ? .55 : .6);
+  var w = Math.min(maxW, maxH * ratio, dark && !flat ? 1500 : dark ? 99999 : 1400), h = w / ratio;
   screen.style.width = Math.round(w) + 'px'; screen.style.height = Math.round(h) + 'px';
   document.getElementById('box').style.height = Math.round(h) + 'px';
 }
