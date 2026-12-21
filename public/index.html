@@ -322,6 +322,8 @@ body:not(.dark) .screen{pointer-events:none}
 var PROYECTOS = [
   { marca:'Siglo 21', titulo:'Open Games Amateur', tipo:'Cobertura de evento', rol:'Cámara', anio:'2026',
     formato:'horizontal', preview:'videos/siglo-21-loop.mp4', video:'videos/siglo-21.mp4', poster:'videos/siglo-21.jpg', color:'137,133,123' },
+  { marca:'Global 66', titulo:'Smart Card Cashback', tipo:'Spot para redes', rol:'Cámara y asistencia de producción', anio:'2026',
+    formato:'horizontal', preview:'videos/global-66-loop.mp4', video:'videos/global-66.mp4', poster:'videos/global-66.jpg', color:'111,96,94', portadaUltimo:true },
   // Proyecto propio: solo portada, sin video (para no afectar el estreno en festivales).
   // Cuando tengas la portada, guardala en videos/ y poné su nombre en 'portada'.
   { marca:'Documental', titulo:'Misión Pompeya', tipo:'Sobre las tejedoras wichí de chaguar, Chaco', rol:'Dirección', anio:'En postproducción',
@@ -336,9 +338,7 @@ var PROYECTOS = [
   { marca:'Mesías', titulo:'Diabla', tipo:'Videoclip', rol:'Codirección con Tomi Picca y producción', anio:'2026',
     formato:'horizontal', youtube:'CdU6jUjgH1Q', portada:'https://i.ytimg.com/vi/CdU6jUjgH1Q/maxresdefault.jpg', color:'92,60,60' },
   { marca:'Podcast', titulo:'Romper el Eje', tipo:'Sobre la industria del cine en Córdoba', rol:'Producción y conducción', anio:'',
-    formato:'horizontal', youtube:'pjygDNIrUQc', portada:'https://i.ytimg.com/vi/pjygDNIrUQc/maxresdefault.jpg', color:'78,74,70' },
-  { marca:'Global 66', titulo:'Smart Card Cashback', tipo:'Spot para redes', rol:'Cámara y asistencia de producción', anio:'2026',
-    formato:'horizontal', preview:'videos/global-66-loop.mp4', video:'videos/global-66.mp4', poster:'videos/global-66.jpg', color:'111,96,94' }
+    formato:'horizontal', youtube:'pjygDNIrUQc', portada:'https://i.ytimg.com/vi/pjygDNIrUQc/maxresdefault.jpg', color:'78,74,70' }
 ];
 
 // Marcas que aparecen en los créditos finales, en "Filmado para"
@@ -556,6 +556,8 @@ stripSize();
 
 // La pantalla de la portada pasa sola por los trabajos con video
 var withVideo = PROYECTOS.map(function (p, k) { return p.preview ? k : -1; }).filter(function (k) { return k >= 0; });
+// En la portada, los marcados con portadaUltimo van al final de la rotación (sin cambiar el orden de la tira)
+withVideo.sort(function (x, y) { return (PROYECTOS[x].portadaUltimo ? 1 : 0) - (PROYECTOS[y].portadaUltimo ? 1 : 0) || x - y; });
 function nextHero() {
   if (body.classList.contains('dark') || withVideo.length < 2) return;
   var pos = withVideo.indexOf(current);
