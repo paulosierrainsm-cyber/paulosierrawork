@@ -221,6 +221,8 @@ header .who{font-weight:700}
 .voice.pending q{color:rgba(236,233,226,.45)}
 body.dark .voices{visibility:hidden}
 @media (max-width:640px){.voice{min-height:0;gap:20px}}
+.leave{position:fixed;z-index:40;font-size:16px;min-height:44px;padding:10px 20px;color:var(--ink)}
+@media (pointer:coarse){.leave{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));background:rgba(20,20,20,.85);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 18px}}
 </style>
 </head>
 <body>
@@ -257,7 +259,7 @@ body.dark .voices{visibility:hidden}
     <div class="voices-row" id="voices"></div>
   </section>
   <div class="meta" aria-live="polite"><strong id="m-title"></strong><span id="m-info"></span></div>
-  <button class="leave" id="leave">Prender las luces</button>
+  <button class="leave" id="leave" aria-label="Volver a la página">← Volver</button>
 
   <section class="end" id="creditos" aria-label="Créditos">
    <div class="end-panel">
@@ -435,10 +437,14 @@ function project(i) {
     }
   }, 350);
   document.getElementById('leave').focus({ preventScroll: true });
+  projectedAt = Date.now();
+  // Así el botón atrás del navegador o del celular cierra el trabajo en vez de salir de la web
+  if (!(history.state && history.state.sala)) { try { history.pushState({ sala: true }, ''); } catch (e) {} }
 }
+var projectedAt = 0;
 function brighten(c) { var v = c.split(',').map(Number), m = Math.max.apply(null, v) || 1, k = Math.min(2.2, 150 / m); return v.map(function (x) { return Math.round(x * k); }).join(','); }
 function clearEmbed() { var f = screen.querySelector('iframe'); if (f) f.remove(); }
-function lightsOn() {
+function lightsOn(fromHistory) {
   if (!body.classList.contains('dark')) return;
   body.classList.remove('dark'); size(); leaveLandscape();
   var i = current; current = -1; clearEmbed();
@@ -446,8 +452,22 @@ function lightsOn() {
   var conClip = PROYECTOS.map(function (p, k) { return p.preview ? k : -1; }).filter(function (k) { return k >= 0; });
   preview(PROYECTOS[i].preview || !conClip.length ? i : conClip[0]);
   var b = document.querySelectorAll('.card')[i]; if (b) b.focus({ preventScroll: true });
+  if (!fromHistory && history.state && history.state.sala) { try { history.back(); } catch (e) {} }
 }
-document.getElementById('leave').addEventListener('click', lightsOn);
+window.addEventListener('popstate', function () { lightsOn(true); });
+// En el celular, el gesto de volver primero sale de pantalla completa: también cierra
+['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
+  document.addEventListener(ev, function () {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement && isTouch()) lightsOn();
+  });
+});
+// Tocar fuera de la pantalla también cierra
+document.addEventListener('click', function (e) {
+  if (!body.classList.contains('dark') || Date.now() - projectedAt < 500) return;
+  if (e.target.closest('.screen, .leave, .meta')) return;
+  lightsOn();
+});
+document.getElementById('leave').addEventListener('click', function () { lightsOn(); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lightsOn(); });
 vid.addEventListener('ended', function () { if (body.classList.contains('dark')) lightsOn(); });
 
