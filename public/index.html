@@ -234,11 +234,43 @@ body.dark .voices{visibility:hidden}
   .end h2{font-size:2.3rem}
 }
 body:not(.dark) .screen{pointer-events:none}
+
+/* ===== Variante negra: menos vidrio, más sala de cine ===== */
+:root{--glass:rgba(0,0,0,.72);--glass-strong:rgba(255,255,255,.08);--glass-edge:rgba(255,255,255,.1);--glass-blur:none}
+html{background:#000}
+body{background:transparent}
+/* La luz del video casi apagada: apenas un resplandor del color de cada trabajo */
+.backdrop{opacity:.16;filter:blur(110px) saturate(1.2) brightness(.45)}
+body.dark .backdrop{opacity:.06}
+.room{background:radial-gradient(80% 75% at 50% 42%,rgba(0,0,0,0),rgba(0,0,0,.7) 100%)}
+/* Sin reflejos ni brillos de vidrio */
+.glass::before,header::before,.end-panel::before{display:none}
+.glass,header,.leave,.cta a,.card-brand,.end-panel{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+header{background:rgba(0,0,0,.8);border-color:rgba(255,255,255,.08)}
+header nav a.pill{background:transparent;border:1px solid rgba(255,255,255,.22)}
+/* Pantalla sin marco: borde finito y un halo tenue del color del trabajo */
+.screen{outline:0;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 0 140px 10px rgba(var(--ambient),.22)}
+body.dark .screen{box-shadow:none}
+/* Tira: la marca como texto, no como cápsula */
+.card-brand{background:none;border:0;padding:0;color:var(--dim)}
+.card-frame{box-shadow:0 0 0 1px rgba(255,255,255,.07)}
+/* Créditos sobre negro, como al final de una película */
+.end-panel{background:transparent;border:0;border-radius:0}
+.cta a{background:transparent;border-color:rgba(255,255,255,.25)}
+.cta a:hover{background:rgba(255,255,255,.06)}
+.cta a.main{background:#ece9e2;color:#000;border-color:#ece9e2}
+.leave{background:rgba(0,0,0,.8)}
+
+/* Textura: grano de película sobre el fondo negro (no sobre los videos) */
+.grain{position:fixed;inset:-60px;z-index:-1;pointer-events:none;background-image:url('videos/grano.png');background-size:200px;opacity:.07;animation:grano 2.4s steps(4) infinite}
+@keyframes grano{0%{transform:translate(0,0)}25%{transform:translate(-8px,5px)}50%{transform:translate(6px,-9px)}75%{transform:translate(-4px,-3px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}}
 </style>
 </head>
 <body>
 <video class="backdrop" id="backdrop" muted loop playsinline autoplay aria-hidden="true"></video>
 <div class="room" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
 
 <header>
   <a class="who" href="#">Paulo Sierra</a>
